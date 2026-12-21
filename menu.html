@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lakeview Cafe | Digital Menu (Template)</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--bg:#fbf6ee;--ink:#2b1d14;--accent:#c4562a;--card:#fff;--muted:#8a7a6c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Poppins,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:90px}
+h1,h2{font-family:'Playfair Display',serif}
+.top{background:linear-gradient(160deg,#2b1d14,#6b3a1f);color:#fff;text-align:center;padding:38px 18px 56px;border-radius:0 0 34px 34px}
+.top h1{font-size:2rem}
+.top p{opacity:.8;font-size:.85rem;margin-top:4px}
+.badge{display:inline-block;margin-top:12px;background:rgba(255,255,255,.14);padding:5px 14px;border-radius:30px;font-size:.75rem}
+.search{margin:-24px 16px 0;position:relative}
+.search input{width:100%;padding:14px 18px;border:0;border-radius:30px;box-shadow:0 6px 18px rgba(0,0,0,.12);font:inherit}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:18px 16px 6px;scroll-snap-type:x mandatory}
+.tabs button{flex:none;scroll-snap-align:start;border:1px solid #e3d3bf;background:#fff;padding:8px 18px;border-radius:30px;font:inherit;font-size:.82rem;cursor:pointer}
+.tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+main{padding:6px 16px}
+.cat h2{font-size:1.4rem;margin:20px 0 8px;color:var(--accent)}
+.item{display:flex;gap:12px;background:var(--card);border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:0 3px 10px rgba(60,30,10,.06)}
+.art{flex:none;width:76px;height:76px;border-radius:12px;display:grid;place-items:center;font-size:2rem;background:linear-gradient(135deg,#ffe3c4,#f3b988)}
+.info{flex:1;min-width:0}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.name{font-weight:500;font-size:.95rem}
+.price{font-weight:600;color:var(--accent);white-space:nowrap}
+.desc{font-size:.76rem;color:var(--muted);margin-top:2px}
+.dot{display:inline-block;width:11px;height:11px;border:1.5px solid #2e7d32;margin-right:6px;position:relative;vertical-align:-1px}
+.dot::after{content:"";position:absolute;inset:2px;border-radius:50%;background:#2e7d32}
+.dot.nv{border-color:#b71c1c}.dot.nv::after{background:#b71c1c}
+.none{text-align:center;color:var(--muted);padding:30px}
+.qr{margin:26px 16px;background:#fff;border-radius:20px;padding:22px;text-align:center;box-shadow:0 3px 10px rgba(60,30,10,.06)}
+.qr h2{font-size:1.2rem}
+.qr p{font-size:.8rem;color:var(--muted);margin:4px 0 14px}
+#qrbox{display:inline-block;padding:10px;background:#fff;border:1px solid #eee;border-radius:10px}
+.qr button{display:block;margin:14px auto 0;background:var(--ink);color:#fff;border:0;padding:10px 22px;border-radius:30px;font:inherit;font-size:.8rem;cursor:pointer}
+.order{position:fixed;left:16px;right:16px;bottom:16px;background:#25d366;color:#fff;text-align:center;text-decoration:none;padding:15px;border-radius:40px;font-weight:500;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 id="cafeName">Lakeview Cafe</h1>
+  <p id="tagline">Rooftop cafe · Lake Pichola, Udaipur</p>
+  <span class="badge" id="hours">Open 8 AM – 11 PM</span>
+</header>
+<div class="search"><input id="q" type="search" placeholder="Search dishes…"></div>
+<nav class="tabs" id="tabs"></nav>
+<main id="menu"></main>
+<section class="qr">
+  <h2>Scan to open this menu</h2>
+  <p>Print this QR and place it on every table.</p>
+  <div id="qrbox"></div>
+  <button id="copy" type="button">Copy menu link</button>
+</section>
+<a class="order" id="order" href="#" target="_blank" rel="noopener">Order on WhatsApp</a>
+<script>
+/* ---- EDIT ONLY THIS BLOCK FOR EACH CAFE ---- */
+const CONFIG={
+  name:"Lakeview Cafe",
+  tagline:"Rooftop cafe · Lake Pichola, Udaipur",
+  hours:"Open 8 AM – 11 PM",
+  whatsapp:"919999999999",
+  menuUrl:"",
+  menu:{
+    "Coffee & Tea":[
+      {n:"Cappuccino",p:140,d:"Rich espresso with silky milk foam",v:1,e:"☕"},
+      {n:"Cold Coffee",p:160,d:"Blended with ice cream",v:1,e:"🧋"},
+      {n:"Masala Chai",p:80,d:"Ginger and cardamom, the Udaipur way",v:1,e:"🍵"}
+    ],
+    "Breakfast & Bites":[
+      {n:"Avocado Toast",p:260,d:"Sourdough, avocado, chilli flakes",v:1,e:"🥑"},
+      {n:"Cheese Omelette",p:180,d:"Three eggs, cheddar, herbs",v:0,e:"🍳"},
+      {n:"Veg Club Sandwich",p:210,d:"Grilled, with fries",v:1,e:"🥪"}
+    ],
+    "Mains":[
+      {n:"Margherita Pizza",p:320,d:"Wood-fired, fresh basil",v:1,e:"🍕"},
+      {n:"Butter Chicken",p:380,d:"Creamy tomato gravy with naan",v:0,e:"🍛"},
+      {n:"Laal Maas",p:420,d:"Rajasthani mutton curry, fiery and rich",v:0,e:"🍖"},
+      {n:"Paneer Tikka",p:290,d:"Charred in the tandoor",v:1,e:"🧆"}
+    ],
+    "Desserts":[
+      {n:"Chocolate Brownie",p:170,d:"Warm, with vanilla ice cream",v:1,e:"🍫"},
+      {n:"Gulab Jamun",p:110,d:"Two pieces, served hot",v:1,e:"🍮"}
+    ]
+  }
+};
+/* ------------------------------------------- */
+(function(){
+  const C=CONFIG,$=id=>document.getElementById(id);
+  let cat="All",term="";
+  $("cafeName").textContent=C.name;$("tagline").textContent=C.tagline;$("hours").textContent=C.hours;
+  document.title=C.name+" | Digital Menu";
+  $("order").href="https://wa.me/"+C.whatsapp+"?text="+encodeURIComponent("Hi "+C.name+", I would like to order:");
+  const cats=["All"].concat(Object.keys(C.menu));
+  function tabs(){
+    $("tabs").innerHTML=cats.map(c=>'<button type="button" class="'+(c===cat?'on':'')+'" data-c="'+c+'">'+c+'</button>').join("");
+  }
+  function draw(){
+    let html="",found=0;
+    Object.keys(C.menu).forEach(k=>{
+      if(cat!=="All"&&cat!==k)return;
+      const items=C.menu[k].filter(i=>(i.n+" "+i.d).toLowerCase().includes(term));
+      if(!items.length)return;found+=items.length;
+      html+='<div class="cat"><h2>'+k+'</h2>'+items.map(i=>'<div class="item"><div class="art">'+i.e+'</div><div class="info"><div class="row"><span class="name"><span class="dot '+(i.v?'':'nv')+'"></span>'+i.n+'</span><span class="price">₹'+i.p+'</span></div><p class="desc">'+i.d+'</p></div></div>').join("")+'</div>';
+    });
+    $("menu").innerHTML=found?html:'<p class="none">No dishes found.</p>';
+  }
+  $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cat=b.dataset.c;tabs();draw();});
+  $("q").addEventListener("input",e=>{term=e.target.value.toLowerCase();draw();});
+  const link=C.menuUrl||location.href.split("#")[0];
+  try{new QRCode($("qrbox"),{text:link,width:170,height:170,colorDark:"#2b1d14",colorLight:"#ffffff"});}catch(e){$("qrbox").textContent=link;}
+  $("copy").addEventListener("click",()=>{try{navigator.clipboard.writeText(link);$("copy").textContent="Copied";}catch(e){$("copy").textContent=link;}});
+  tabs();draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aarav &amp; Meera | Wedding Invitation (Template)</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--maroon:#6d1230;--maroon2:#4a0b20;--gold:#c9a24b;--cream:#fff8ec;--ink:#3a1520}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Poppins,sans-serif;background:var(--cream);color:var(--ink);line-height:1.6}
+h1,h2,h3{font-family:'Cormorant Garamond',serif;font-weight:600}
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px;color:#fff;background:radial-gradient(circle at 50% 20%,#8a1b43,var(--maroon2) 70%);position:relative;overflow:hidden}
+.hero::before,.hero::after{content:"";position:absolute;width:420px;height:420px;border:1px solid rgba(201,162,75,.35);border-radius:50%;top:-140px;left:-140px}
+.hero::after{top:auto;left:auto;bottom:-140px;right:-140px}
+.kicker{letter-spacing:.35em;font-size:.75rem;color:var(--gold);text-transform:uppercase}
+.names{font-size:clamp(3rem,13vw,6.5rem);line-height:1.05;margin:14px 0}
+.names span{color:var(--gold);font-style:italic;font-size:.55em;display:block}
+.date{font-size:1.1rem;letter-spacing:.15em}
+.place{font-weight:300;opacity:.85;margin-top:6px}
+.cta{margin-top:30px;display:inline-block;padding:13px 30px;border:1px solid var(--gold);color:var(--gold);text-decoration:none;letter-spacing:.2em;font-size:.8rem;border-radius:40px}
+section{padding:70px 20px;max-width:900px;margin:auto;text-align:center}
+section h2{font-size:2.4rem;color:var(--maroon);margin-bottom:8px}
+.rule{width:70px;height:2px;background:var(--gold);margin:10px auto 30px}
+.count{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:520px;margin:auto}
+.count div{background:var(--maroon);color:#fff;border-radius:14px;padding:18px 6px}
+.count b{display:block;font-family:'Cormorant Garamond',serif;font-size:2.4rem;color:var(--gold);line-height:1}
+.count small{letter-spacing:.2em;font-size:.65rem;text-transform:uppercase}
+.events{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:#fff;border:1px solid #ecd9a8;border-radius:16px;padding:26px 18px;box-shadow:0 8px 24px rgba(109,18,48,.08)}
+.card h3{font-size:1.6rem;color:var(--maroon)}
+.card p{font-size:.9rem}
+.card .t{color:var(--gold);font-weight:500;margin:4px 0}
+.venue{background:var(--maroon);color:#fff;max-width:none}
+.venue h2{color:var(--gold)}
+.venue p{max-width:520px;margin:0 auto 22px;opacity:.9}
+.btn{display:inline-block;background:var(--gold);color:var(--maroon2);padding:12px 28px;border-radius:40px;text-decoration:none;font-weight:500}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.gallery div{aspect-ratio:3/4;border-radius:14px;background-size:cover;background-position:center}
+.rsvp{background:#fff;max-width:none}
+form{max-width:420px;margin:auto;display:grid;gap:12px;text-align:left}
+label{font-size:.8rem;color:var(--maroon);letter-spacing:.05em}
+input,select{width:100%;padding:12px;border:1px solid #d9c48c;border-radius:10px;font:inherit;background:var(--cream)}
+button{background:var(--maroon);color:#fff;border:0;padding:14px;border-radius:40px;font:inherit;letter-spacing:.15em;cursor:pointer}
+footer{background:var(--maroon2);color:var(--gold);text-align:center;padding:28px 16px;font-size:.8rem;letter-spacing:.1em}
+</style>
+</head>
+<body>
+<header class="hero">
+  <p class="kicker">Together with their families</p>
+  <h1 class="names" id="names">Aarav <span>&amp;</span> Meera</h1>
+  <p class="date" id="dateText">14 February 2027</p>
+  <p class="place" id="placeText">Udaipur, Rajasthan</p>
+  <a class="cta" href="#rsvp">RSVP</a>
+</header>
+<section id="countdown">
+  <h2>Counting down</h2><div class="rule"></div>
+  <div class="count">
+    <div><b id="cd-d">0</b><small>Days</small></div>
+    <div><b id="cd-h">0</b><small>Hours</small></div>
+    <div><b id="cd-m">0</b><small>Mins</small></div>
+    <div><b id="cd-s">0</b><small>Secs</small></div>
+  </div>
+</section>
+<section id="events">
+  <h2>The celebrations</h2><div class="rule"></div>
+  <div class="events" id="eventList"></div>
+</section>
+<section class="venue" id="venue">
+  <h2>Venue</h2><div class="rule"></div>
+  <p id="venueText">The Lake Palace Gardens, Pichola, Udaipur. Please arrive 20 minutes early for the welcome drinks.</p>
+  <a class="btn" id="mapLink" href="https://www.google.com/maps/search/?api=1&amp;query=Udaipur+City+Palace" target="_blank" rel="noopener">Open in Google Maps</a>
+</section>
+<section id="gallery">
+  <h2>Our moments</h2><div class="rule"></div>
+  <div class="gallery" id="galleryGrid"></div>
+</section>
+<section class="rsvp" id="rsvp">
+  <h2>Will you join us?</h2><div class="rule"></div>
+  <form id="rsvpForm">
+    <div><label for="gname">Your name</label><input id="gname" required></div>
+    <div><label for="gcount">Number of guests</label><select id="gcount"><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select></div>
+    <div><label for="gans">Will you attend?</label><select id="gans"><option>Yes, with joy</option><option>Sorry, cannot make it</option></select></div>
+    <button type="submit">SEND RSVP ON WHATSAPP</button>
+  </form>
+</section>
+<footer id="foot">Made with love · Aarav &amp; Meera · #AaravWedsMeera</footer>
+<script>
+/* ---- EDIT ONLY THIS BLOCK FOR EACH CUSTOMER ---- */
+const CONFIG={
+  names:["Aarav","Meera"],
+  weddingDate:"2027-02-14T18:00:00+05:30",
+  dateText:"14 February 2027",
+  place:"Udaipur, Rajasthan",
+  venueText:"The Lake Palace Gardens, Pichola, Udaipur. Please arrive 20 minutes early for the welcome drinks.",
+  mapUrl:"https://www.google.com/maps/search/?api=1&query=Udaipur+City+Palace",
+  whatsapp:"919999999999",
+  hashtag:"#AaravWedsMeera",
+  events:[
+    {name:"Mehandi",date:"12 Feb",time:"4:00 PM",where:"Bride's home"},
+    {name:"Sangeet",date:"13 Feb",time:"7:30 PM",where:"Garden lawn"},
+    {name:"Wedding",date:"14 Feb",time:"6:00 PM",where:"Main venue"}
+  ],
+  photos:[]
+};
+/* ------------------------------------------------ */
+(function(){
+  const C=CONFIG,$=id=>document.getElementById(id);
+  $("names").innerHTML=C.names[0]+" <span>&amp;</span> "+C.names[1];
+  $("dateText").textContent=C.dateText;$("placeText").textContent=C.place;
+  $("venueText").textContent=C.venueText;$("mapLink").href=C.mapUrl;
+  $("foot").textContent="Made with love · "+C.names.join(" & ")+" · "+C.hashtag;
+  document.title=C.names.join(" & ")+" | Wedding Invitation";
+  $("eventList").innerHTML=C.events.map(e=>'<div class="card"><h3>'+e.name+'</h3><p class="t">'+e.date+' · '+e.time+'</p><p>'+e.where+'</p></div>').join("");
+  const S=(bg1,bg2,inner)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+bg1+'"/><stop offset="1" stop-color="'+bg2+'"/></linearGradient></defs><rect width="300" height="400" fill="url(#g)"/>'+inner+'</svg>';
+  const flower=(x,y,r,c)=>'<g transform="translate('+x+','+y+')">'+[0,72,144,216,288].map(a=>'<ellipse rx="'+r*.45+'" ry="'+r+'" cy="'+(-r*.8)+'" fill="'+c+'" transform="rotate('+a+')" opacity=".92"/>').join('')+'<circle r="'+r*.35+'" fill="#f7d774"/></g>';
+  const art=[
+    S("#ff9a5a","#4a0b20",'<circle cx="150" cy="150" r="70" fill="#ffd27a" opacity=".85"/><path d="M0 330 Q150 290 300 330 V400 H0Z" fill="#2a0612"/><path d="M60 330V240h20v-20h20v20h30v-35h40v35h30v-20h20v20h20v90z" fill="#3a0a1a"/><circle cx="125" cy="262" r="12" fill="#2a0612"/><rect x="113" y="262" width="24" height="68" rx="10" fill="#2a0612"/><circle cx="175" cy="266" r="11" fill="#2a0612"/><path d="M160 276h30l8 54h-46z" fill="#2a0612"/>'),
+    S("#6d1230","#2a0612",'<path d="M50 400V170Q150 60 250 170V400" fill="none" stroke="#c9a24b" stroke-width="6"/><path d="M75 400V185Q150 100 225 185V400" fill="none" stroke="#c9a24b" stroke-width="3" opacity=".7"/>'+flower(60,175,16,"#ff7aa2")+flower(240,175,16,"#ff7aa2")+flower(150,92,18,"#ffd27a")+flower(75,260,13,"#ffb3c7")+flower(225,260,13,"#ffb3c7")+'<rect x="95" y="330" width="110" height="14" rx="4" fill="#c9a24b"/>'),
+    S("#2a0612","#6d1230",'<circle cx="125" cy="200" r="42" fill="none" stroke="#e8c76a" stroke-width="10"/><circle cx="175" cy="200" r="42" fill="none" stroke="#c9a24b" stroke-width="10"/><polygon points="150,140 162,158 150,176 138,158" fill="#fff" opacity=".9"/><circle cx="60" cy="70" r="3" fill="#ffd27a"/><circle cx="240" cy="90" r="2" fill="#ffd27a"/><circle cx="260" cy="320" r="3" fill="#ffd27a"/><circle cx="40" cy="330" r="2" fill="#ffd27a"/>'),
+    S("#fbe3b0","#d28a3f",'<path d="M30 130c20-50 50-60 70-20 18-40 50-30 56 20 12-44 52-34 56 6 20-28 50-20 56 20" fill="none" stroke="#7a3b00" stroke-width="4" stroke-linecap="round"/><path d="M60 190c30-20 60-20 90 0s60 20 90 0M60 230c30-20 60-20 90 0s60 20 90 0M60 270c30-20 60-20 90 0s60 20 90 0" fill="none" stroke="#7a3b00" stroke-width="4" stroke-linecap="round"/>'+flower(150,330,14,"#7a3b00")),
+    S("#1b0a2e","#6d1230",'<g fill="#ffd27a">'+[40,110,190,260].map((x,i)=>'<ellipse cx="'+x+'" cy="'+(120+i%2*60)+'" rx="22" ry="28" opacity=".9"/><rect x="'+(x-1)+'" y="40" width="2" height="'+(52+i%2*60)+'" fill="#c9a24b"/>').join('')+'</g><path d="M0 360 Q150 320 300 360 V400 H0Z" fill="#2a0612"/><g><ellipse cx="90" cy="365" rx="22" ry="9" fill="#c9a24b"/><path d="M90 350q-9-12 0-24q9 12 0 24z" fill="#ff9a1f"/><ellipse cx="210" cy="365" rx="22" ry="9" fill="#c9a24b"/><path d="M210 350q-9-12 0-24q9 12 0 24z" fill="#ff9a1f"/></g>'),
+    S("#ffe9ef","#e07a9a",flower(80,120,30,"#c2185b")+flower(220,90,24,"#e8446f")+flower(150,230,36,"#a01248")+flower(60,320,22,"#e8446f")+flower(245,310,28,"#c2185b")+'<path d="M150 266V400" stroke="#2e7d32" stroke-width="5"/>')
+  ];
+  const tones=art.map(s=>"url('data:image/svg+xml;utf8,"+encodeURIComponent(s)+"')");
+  const n=C.photos.length||6;
+  $("galleryGrid").innerHTML=Array.from({length:n},(_,i)=>{
+    const bg=C.photos[i]?"background-image:url("+C.photos[i]+")":"background-image:"+tones[i%6];
+    return '<div style="'+bg+';box-shadow:0 8px 20px rgba(109,18,48,.18)"></div>';
+  }).join("");
+  const target=new Date(C.weddingDate).getTime();
+  function tick(){
+    let d=Math.max(0,target-Date.now());
+    $("cd-d").textContent=Math.floor(d/864e5);
+    $("cd-h").textContent=Math.floor(d%864e5/36e5);
+    $("cd-m").textContent=Math.floor(d%36e5/6e4);
+    $("cd-s").textContent=Math.floor(d%6e4/1e3);
+  }
+  tick();setInterval(tick,1000);
+  $("rsvpForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    const msg="Hi! This is "+$("gname").value+". "+$("gans").value+". Guests: "+$("gcount").value+". RSVP for "+C.names.join(" & ")+"'s wedding.";
+    window.open("https://wa.me/"+C.whatsapp+"?text="+encodeURIComponent(msg),"_blank");
+  });
+})();
+</script>
+</body>
+</html>
