@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My 2027 Board - free demo</title>
+<meta name="claude:search" content="A goal board for 2027 where each goal is a kite that flies higher as you finish its steps. It also has a 12-month plan, a weekly habit tracker, savings jars and sky colour themes. A vision board or planner.">
+<style>
+@font-face{font-family:"Brico";font-weight:800;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/bricolage-grotesque@5/files/bricolage-grotesque-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Fig";font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/figtree@5/files/figtree-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Fig";font-weight:700;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/figtree@5/files/figtree-latin-700-normal.woff2) format("woff2")}
+:root{--sky1:#57b7f0;--sky2:#cfeeff;--paper:#fff;--ink:#14264a;--soft:#5b6b8c;--line:#d9e6f2;--accent:#e0246b;--bg:#eef7fd;--roof:#14264a}
+[data-theme=sunset]{--sky1:#7a4bb7;--sky2:#ffb37a;--bg:#fff3ea;--ink:#2c1745;--soft:#77618c;--line:#f0dccd;--accent:#d93d52;--roof:#2c1745}
+[data-theme=night]{--sky1:#081331;--sky2:#2b3f7e;--paper:#17234a;--ink:#eef2ff;--soft:#a7b3da;--line:#2e3d6e;--accent:#ff6aa2;--bg:#0f1a3a;--roof:#060c20}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Fig,system-ui,sans-serif}
+h1,h2,h3{font-family:Brico,system-ui,sans-serif;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 16px;min-height:40px}
+button.main{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+input,select{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sky{position:relative;background:linear-gradient(var(--sky1),var(--sky2));height:min(72vh,620px);min-height:440px;overflow:hidden}
+.title{position:absolute;left:clamp(16px,5vw,64px);top:22px;color:#fff;z-index:30;text-shadow:0 2px 12px rgba(10,20,60,.35)}
+.title h1{font-size:clamp(34px,6vw,68px)}
+.title p{margin:6px 0 0;max-width:34ch}
+.kite{position:absolute;width:118px;margin-left:-59px;padding:0;border:0;background:none;border-radius:0;transition:bottom .7s cubic-bezier(.3,1.4,.5,1);animation:sway 5s ease-in-out infinite;transform-origin:50% 100%}
+.kite svg{display:block;width:100%;overflow:visible}
+.kite span{display:block;margin:-4px auto 0;background:var(--paper);color:var(--ink);border-radius:8px;padding:3px 8px;font-size:13px;font-weight:700;line-height:1.3;max-width:118px}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg) translateY(-7px)}}
+@media(prefers-reduced-motion:reduce){.kite{animation:none;transition:none}}
+@media(max-width:599px){.kite{width:92px;margin-left:-46px}.kite span{font-size:11px;padding:2px 5px}nav button{padding:8px 10px;font-size:14px}}
+.roof{position:absolute;bottom:-1px;left:0;width:100%;height:74px;fill:var(--roof);z-index:20}
+nav{position:sticky;top:0;z-index:40;background:var(--roof);display:flex;gap:4px;justify-content:safe center;padding:8px;overflow-x:auto}
+nav button{background:none;border:0;color:#cdd8f5;white-space:nowrap}
+nav button[aria-selected=true]{background:#fff;color:#14264a;font-weight:700}
+main{max-width:1040px;margin:0 auto;padding:28px 16px 64px}
+section h2{font-size:30px;margin-bottom:4px}
+.hint{color:var(--soft);margin:0 0 18px;max-width:60ch}
+form{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+form input[type=text]{flex:1 1 180px}
+.list{display:grid;gap:12px}
+.row{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.row img,.dot{width:54px;height:54px;border-radius:10px;object-fit:cover;flex:none}
+.grow{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.x{border:0;background:none;color:var(--soft);padding:6px 10px}
+.months{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.month{background:var(--paper);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:12px;padding:14px}
+.month h3{font-size:22px;margin-bottom:8px}
+.month label{display:flex;gap:8px;align-items:center;margin-top:6px}
+.month input[type=text]{flex:1;padding:6px 8px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days button{width:42px;padding:0;height:46px;border-radius:12px;font-size:12px;line-height:1.2}
+.days button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.jars{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.jar{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.glass{height:150px;width:110px;margin:12px auto;border:4px solid var(--ink);border-radius:14px 14px 30px 30px;position:relative;overflow:hidden}
+.glass i{position:absolute;bottom:0;left:0;right:0;background:var(--c);transition:height .6s}
+.jar form{justify-content:center;margin:8px 0 0}
+.jar input{width:110px}
+.settings{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.note{background:var(--paper);border:1px dashed var(--accent);border-radius:12px;padding:12px 14px;margin-bottom:20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="sky" id="sky">
+  <div class="title"><h1 id="heading"></h1><p>Every goal is a kite. Finish its steps and it flies higher.</p></div>
+  <svg class="roof" viewBox="0 0 1000 74" preserveAspectRatio="none" aria-hidden="true"><path d="M0 74V44h70V26q25-22 50 0v18h90V34h60v14h120V20h16V8h8v12h16v28h150V38h70V24q30-26 60 0v14h90v12h80V30h90v44z"/></svg>
+</header>
+<div style="background:#e0246b;color:#fff;text-align:center;padding:8px 12px;font-weight:700">Free demo: try anything. Changes are not saved.</div>
+<nav role="tablist">
+  <button role="tab" data-tab="goals">My kites</button>
+  <button role="tab" data-tab="year">12 months</button>
+  <button role="tab" data-tab="habits">Habits</button>
+  <button role="tab" data-tab="money">Savings</button>
+  <button role="tab" data-tab="setup">Make it mine</button>
+</nav>
+<main>
+  <div class="note" id="sample"><span class="grow">You are looking at a sample board.</span><button class="main" id="start">Start my own</button></div>
+  <section id="goals"><h2>My kites</h2><p class="hint">Add a goal and a photo if you like. Tap "Step done" each time you move closer.</p>
+    <form id="addGoal"><input type="text" name="name" placeholder="My goal" maxlength="40" required aria-label="Goal"><select name="steps" aria-label="Number of steps"><option value="4">4 steps</option><option value="10" selected>10 steps</option><option value="20">20 steps</option></select><input type="file" name="photo" accept="image/*" aria-label="Photo"><button class="main">Fly this kite</button></form>
+    <div class="list" id="goalList"></div></section>
+  <section id="year"><h2>12 months</h2><p class="hint">Up to three plans a month. Tick them as you go.</p><div class="months" id="monthList"></div></section>
+  <section id="habits"><h2>Habits</h2><p class="hint">Tap a day when you have done it. This shows the current week.</p>
+    <form id="addHabit"><input type="text" name="name" placeholder="A daily habit" maxlength="40" required aria-label="Habit"><button class="main">Add habit</button></form>
+    <div class="list" id="habitList"></div></section>
+  <section id="money"><h2>Savings</h2><p class="hint">One jar for each thing you are saving for.</p>
+    <form id="addJar"><input type="text" name="name" placeholder="Saving for" maxlength="30" required aria-label="Saving for"><input type="number" name="target" placeholder="Target ₹" min="1" required aria-label="Target amount"><button class="main">Add jar</button></form>
+    <div class="jars" id="jarList"></div></section>
+  <section id="setup"><h2>Make it mine</h2><p class="hint">Everything stays in this browser on this device. Save a backup file to keep it safe or move it to another device.</p>
+    <div class="settings">
+      <label>Your name <input type="text" id="name" maxlength="20"></label>
+      <label>Sky <select id="theme"><option value="day">Daytime</option><option value="sunset">Sunset</option><option value="night">Night</option></select></label>
+      <button id="save">Save backup file</button>
+      <label>Open a backup <input type="file" id="load" accept=".json"></label>
+    </div></section>
+  <p class="hint" id="msg" role="status"></p>
+</main>
+<script>
+const KEY="board2027",M=["January","February","March","April","May","June","July","August","September","October","November","December"],
+C=["#e0246b","#f59e0b","#0fa3a3","#6d4bd8","#2f9e44","#e8590c"];
+const blank=()=>({sample:false,name:"",theme:"day",goals:[],months:M.map(()=>[0,1,2].map(()=>({t:"",d:false}))),habits:[],jars:[]});
+function sample(){const s=blank();s.sample=true;s.name="Aanya";
+ s.goals=[["Get an internship",10,7],["Visit Manali",4,1],["1000 followers",10,4],["Read 12 books",20,15],["Buy a laptop",10,2]].map(g=>({name:g[0],steps:g[1],done:g[2],photo:""}));
+ ["Update my resume","Apply to 10 places","Plan the trip"].forEach((t,i)=>s.months[0][i].t=t);s.months[1][0].t="Finish one project";s.months[5][0].t="Trip with friends";
+ s.habits=[{name:"Study for 1 hour",days:{}},{name:"Drink 8 glasses of water",days:{}}];
+ s.jars=[{name:"Manali trip",target:15000,saved:6000},{name:"New laptop",target:60000,saved:12000}];return s}
+let S=sample();
+function valid(s){return !!s&&Array.isArray(s.goals)&&Array.isArray(s.months)&&s.months.length===12&&Array.isArray(s.habits)&&Array.isArray(s.jars)}
+const $=q=>document.querySelector(q);
+function el(tag,props={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(k==="style")e.style.cssText=v;else if(k in e)e[k]=v;else e.setAttribute(k,v)}e.append(...kids);return e}
+function store(){}
+function commit(){store();draw()}
+function remove(list,i,b){if(b.dataset.sure){list.splice(i,1);commit()}else{b.dataset.sure=1;b.textContent="Tap again to remove";setTimeout(()=>{delete b.dataset.sure;b.textContent="Remove"},3000)}}
+const xbtn=(list,i,n)=>el("button",{className:"x",textContent:"Remove",ariaLabel:"Remove "+n,onclick:e=>remove(list,i,e.target)});
+function kite(c){const n="http://www.w3.org/2000/svg",s=document.createElementNS(n,"svg");s.setAttribute("viewBox","0 0 100 130");
+ s.innerHTML=`<path d="M50 2 92 44 50 96 8 44Z" fill="${c}"/><path d="M50 2 92 44 50 44Z M8 44 50 44 50 96Z" fill="#fff" opacity=".28"/><path d="M50 2V96M8 44Q50 14 92 44" stroke="#14264a" stroke-width="1.5" fill="none"/><path d="M50 96q-12 10 0 18t-2 16" stroke="#fff" stroke-width="2" fill="none"/>`;return s}
+function drawSky(){const sky=$("#sky");sky.querySelectorAll(".kite").forEach(k=>k.remove());
+ const n=Math.min(S.goals.length,innerWidth<600?5:9);
+ S.goals.slice(0,n).forEach((g,i)=>{const p=g.done/g.steps,x=(i+.5)/n*100;
+  const b=el("button",{className:"kite",ariaLabel:`${g.name}: ${Math.round(p*100)} percent`,style:`left:clamp(48px,${x}%,calc(100% - 48px));bottom:${48+p*(sky.clientHeight-(innerWidth<600?420:370))+(i%2)*(innerWidth<600?105:18)}px;animation-delay:-${i*1.3}s;z-index:${i%2+1}`,onclick:()=>{show("goals");$("nav").scrollIntoView({behavior:"smooth"})}},kite(C[i%C.length]),el("span",{textContent:`${g.name} ${Math.round(p*100)}%`}));sky.append(b)})}
+const key=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+function draw(){
+ document.documentElement.dataset.theme=S.theme;$("#theme").value=S.theme;$("#name").value=S.name;
+ $("#heading").textContent=S.name?`${S.name}'s 2027`:"My 2027";$("#sample").hidden=!S.sample;drawSky();
+ $("#goalList").replaceChildren(...(S.goals.length?S.goals.map((g,i)=>el("div",{className:"row"},
+  g.photo?el("img",{src:g.photo,alt:""}):el("div",{className:"dot",style:`background:${C[i%C.length]}`}),
+  el("div",{className:"grow"},el("b",{textContent:g.name}),el("div",{textContent:g.done>=g.steps?"Done. Well flown!":`${g.done} of ${g.steps} steps`})),
+  el("button",{textContent:"Undo",disabled:!g.done,onclick:()=>{g.done--;commit()}}),
+  el("button",{className:"main",textContent:"Step done",disabled:g.done>=g.steps,onclick:()=>{g.done++;commit()}}),xbtn(S.goals,i,g.name))):[el("p",{textContent:"No kites yet. Add your first goal above."})]));
+ $("#monthList").replaceChildren(...S.months.map((m,i)=>el("div",{className:"month",style:`--c:${C[i%C.length]}`},el("h3",{textContent:M[i]}),...m.map((p,j)=>el("label",{},
+  el("input",{type:"checkbox",checked:p.d,ariaLabel:`Done: ${M[i]} plan ${j+1}`,onchange:e=>{p.d=e.target.checked;store()}}),
+  el("input",{type:"text",value:p.t,maxLength:50,placeholder:"Plan "+(j+1),ariaLabel:`${M[i]} plan ${j+1}`,oninput:e=>{p.t=e.target.value;store()}}))))));
+ const now=new Date(),mon=new Date(now);mon.setDate(now.getDate()-(now.getDay()+6)%7);
+ $("#habitList").replaceChildren(...S.habits.map((h,i)=>{const days=el("div",{className:"days"});let c=0;
+  for(let d=0;d<7;d++){const t=new Date(mon);t.setDate(mon.getDate()+d);const k=key(t),on=!!h.days[k];c+=on;
+   const b=el("button",{innerHTML:`${"MTWTFSS"[d]}<br>${t.getDate()}`,onclick:()=>{if(h.days[k])delete h.days[k];else h.days[k]=1;commit()}});b.setAttribute("aria-pressed",on);b.disabled=t>now;days.append(b)}
+  return el("div",{className:"row"},el("div",{className:"grow"},el("b",{textContent:h.name}),el("div",{textContent:`${c} of 7 this week`})),days,xbtn(S.habits,i,h.name))}));
+ $("#jarList").replaceChildren(...S.jars.map((j,i)=>{const p=Math.min(100,j.saved/j.target*100),inp=el("input",{type:"number",min:1,placeholder:"₹",required:true,ariaLabel:"Amount to add to "+j.name});
+  return el("div",{className:"jar",style:`--c:${C[(i+1)%C.length]}`},el("h3",{textContent:j.name}),el("div",{className:"glass"},el("i",{style:`height:${p}%`})),
+  el("div",{textContent:`₹${j.saved.toLocaleString("en-IN")} of ₹${j.target.toLocaleString("en-IN")}`}),
+  el("form",{onsubmit:e=>{e.preventDefault();j.saved+=Number(inp.value)||0;commit()}},inp,el("button",{textContent:"Add money"})),xbtn(S.jars,i,j.name))}))}
+function show(id){document.querySelectorAll("section").forEach(s=>s.hidden=s.id!==id);document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===id))}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.tab));
+function shrink(file){return new Promise(res=>{if(!file)return res("");const img=new Image(),u=URL.createObjectURL(file);
+ img.onload=()=>{const c=document.createElement("canvas"),z=Math.min(1,320/Math.max(img.width,img.height));c.width=img.width*z;c.height=img.height*z;c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",.8))};
+ img.onerror=()=>{URL.revokeObjectURL(u);$("#msg").textContent="That photo could not be opened. Try a JPG or PNG.";res("")};img.src=u})}
+$("#addGoal").onsubmit=async e=>{e.preventDefault();const f=e.target;const photo=await shrink(f.photo.files[0]);S.goals.push({name:f.elements.name.value.trim(),steps:+f.steps.value,done:0,photo});f.reset();commit()};
+$("#addHabit").onsubmit=e=>{e.preventDefault();S.habits.push({name:e.target.elements.name.value.trim(),days:{}});e.target.reset();commit()};
+$("#addJar").onsubmit=e=>{e.preventDefault();const f=e.target;S.jars.push({name:f.elements.name.value.trim(),target:+f.target.value,saved:0});f.reset();commit()};
+$("#start").onclick=()=>{const t=S.theme;S=blank();S.theme=t;commit();show("setup");$("#name").focus()};
+$("#name").oninput=e=>{S.name=e.target.value;store();$("#heading").textContent=S.name?`${S.name}'s 2027`:"My 2027"};
+$("#theme").onchange=e=>{S.theme=e.target.value;commit()};
+$("#save").onclick=()=>{const a=el("a",{href:URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"})),download:"my-2027-board.json"});a.click()};
+$("#load").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());
+ if(!valid(d)||!d.goals.every(g=>g&&g.steps>0&&(!g.photo||String(g.photo).startsWith("data:image/")))||!d.habits.every(h=>h&&h.days)||!d.jars.every(j=>j&&j.target>0))throw 0;
+ S={...blank(),...d};commit();$("#msg").textContent="Backup opened."}catch(x){$("#msg").textContent="That file is not a board backup. Choose the .json file you saved from this page."}e.target.value=""};
+if(/claude/.test(location.hostname))$("#save").hidden=true;
+$("#save").hidden=true;$("#load").parentElement.hidden=true;$("#setup .hint").textContent="Try your name and a sky colour. In your own board these are saved.";
+addEventListener("resize",drawSky);
+show("goals");draw();
+</script>
+</body>
+</html>
