@@ -87,7 +87,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:none
     <form id="addHabit"><input type="text" name="name" placeholder="A daily habit" maxlength="40" required aria-label="Habit"><button class="main">Add habit</button></form>
     <div class="list" id="habitList"></div></section>
   <section id="money"><h2>Savings</h2><p class="hint">One jar for each thing you are saving for.</p>
-    <form id="addJar"><input type="text" name="name" placeholder="Saving for" maxlength="30" required aria-label="Saving for"><input type="number" name="target" placeholder="Target ₹" min="1" required aria-label="Target amount"><button class="main">Add jar</button></form>
+    <form id="addJar"><input type="text" name="name" placeholder="Saving for" maxlength="30" required aria-label="Saving for"><input type="number" name="target" placeholder="Target amount" min="1" required aria-label="Target amount"><button class="main">Add jar</button></form>
     <div class="jars" id="jarList"></div></section>
   <section id="setup"><h2>Make it mine</h2><p class="hint">Everything stays in this browser on this device. Save a backup file to keep it safe or move it to another device.</p>
     <div class="settings">
@@ -100,13 +100,14 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:none
 </main>
 <script>
 const KEY="board2027",M=["January","February","March","April","May","June","July","August","September","October","November","December"],
-C=["#e0246b","#f59e0b","#0fa3a3","#6d4bd8","#2f9e44","#e8590c"];
+C=["#e0246b","#f59e0b","#0fa3a3","#6d4bd8","#2f9e44","#e8590c"],
+IN=/-IN$/i.test(navigator.language)||/Calcutta|Kolkata/.test(Intl.DateTimeFormat().resolvedOptions().timeZone),CUR=IN?"₹":"$",LOC=IN?"en-IN":"en-US",K=IN?1:.1;
 const blank=()=>({sample:false,name:"",theme:"day",goals:[],months:M.map(()=>[0,1,2].map(()=>({t:"",d:false}))),habits:[],jars:[]});
 function sample(){const s=blank();s.sample=true;s.name="Aanya";
- s.goals=[["Get an internship",10,7],["Visit Manali",4,1],["1000 followers",10,4],["Read 12 books",20,15],["Buy a laptop",10,2]].map(g=>({name:g[0],steps:g[1],done:g[2],photo:""}));
+ s.goals=[["Get an internship",10,7],["Visit Japan",4,1],["1000 followers",10,4],["Read 12 books",20,15],["Buy a laptop",10,2]].map(g=>({name:g[0],steps:g[1],done:g[2],photo:""}));
  ["Update my resume","Apply to 10 places","Plan the trip"].forEach((t,i)=>s.months[0][i].t=t);s.months[1][0].t="Finish one project";s.months[5][0].t="Trip with friends";
  s.habits=[{name:"Study for 1 hour",days:{}},{name:"Drink 8 glasses of water",days:{}}];
- s.jars=[{name:"Manali trip",target:15000,saved:6000},{name:"New laptop",target:60000,saved:12000}];return s}
+ s.jars=[{name:"Dream trip",target:15000*K,saved:6000*K},{name:"New laptop",target:60000*K,saved:12000*K}];return s}
 let S=sample();
 function valid(s){return !!s&&Array.isArray(s.goals)&&Array.isArray(s.months)&&s.months.length===12&&Array.isArray(s.habits)&&Array.isArray(s.jars)}
 const $=q=>document.querySelector(q);
@@ -138,9 +139,9 @@ function draw(){
   for(let d=0;d<7;d++){const t=new Date(mon);t.setDate(mon.getDate()+d);const k=key(t),on=!!h.days[k];c+=on;
    const b=el("button",{innerHTML:`${"MTWTFSS"[d]}<br>${t.getDate()}`,onclick:()=>{if(h.days[k])delete h.days[k];else h.days[k]=1;commit()}});b.setAttribute("aria-pressed",on);b.disabled=t>now;days.append(b)}
   return el("div",{className:"row"},el("div",{className:"grow"},el("b",{textContent:h.name}),el("div",{textContent:`${c} of 7 this week`})),days,xbtn(S.habits,i,h.name))}));
- $("#jarList").replaceChildren(...S.jars.map((j,i)=>{const p=Math.min(100,j.saved/j.target*100),inp=el("input",{type:"number",min:1,placeholder:"₹",required:true,ariaLabel:"Amount to add to "+j.name});
+ $("#jarList").replaceChildren(...S.jars.map((j,i)=>{const p=Math.min(100,j.saved/j.target*100),inp=el("input",{type:"number",min:1,placeholder:CUR,required:true,ariaLabel:"Amount to add to "+j.name});
   return el("div",{className:"jar",style:`--c:${C[(i+1)%C.length]}`},el("h3",{textContent:j.name}),el("div",{className:"glass"},el("i",{style:`height:${p}%`})),
-  el("div",{textContent:`₹${j.saved.toLocaleString("en-IN")} of ₹${j.target.toLocaleString("en-IN")}`}),
+  el("div",{textContent:`${CUR}${j.saved.toLocaleString(LOC)} of ${CUR}${j.target.toLocaleString(LOC)}`}),
   el("form",{onsubmit:e=>{e.preventDefault();j.saved+=Number(inp.value)||0;commit()}},inp,el("button",{textContent:"Add money"})),xbtn(S.jars,i,j.name))}))}
 function show(id){document.querySelectorAll("section").forEach(s=>s.hidden=s.id!==id);document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===id))}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.tab));
