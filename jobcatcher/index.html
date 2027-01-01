@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Catcher: missed calls become booked plumbing jobs (demo)</title>
+<meta name="description" content="A working demo by CtrlAltD Studio. A missed call gets a text back, the job details are taken and a visit is booked.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b3347'/%3E%3Cpath d='M7 10h11a6 6 0 0 1 6 6v9' stroke='%23ffb21a' stroke-width='5' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--tank:#0b3347;--ink:#0f2430;--paper:#eef3f4;--white:#fff;--hivis:#ffb21a;--water:#2aa7c9;--ok:#167a4e;--line:#cfdbdf;--soft:#52676f;--bad:#b3362b}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font:17px/1.55 Barlow,system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.04}
+h1{font-size:clamp(2.6rem,6.4vw,4.8rem);font-weight:700;max-width:12ch}
+h2{font-size:clamp(2rem,4.2vw,3rem);font-weight:700;margin-bottom:.5rem}
+h3{font-size:1.4rem;font-weight:600}
+p{max-width:62ch}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+.notice{background:var(--hivis);font-size:.95rem;padding:8px 0}
+.notice p{max-width:none}
+.top{background:var(--tank);color:var(--white)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;flex-wrap:wrap}
+.brand{font:700 1.5rem "Barlow Condensed",sans-serif}
+.bar nav{display:flex;gap:22px;flex-wrap:wrap}
+.bar nav a{text-decoration:none}
+.bar nav a:hover{text-decoration:underline}
+.hero{display:grid;grid-template-columns:1fr 390px;gap:56px;align-items:start;padding:36px 0 64px}
+.hero p.lead{font-size:1.2rem;margin:20px 0 28px;color:#d7e5ea;max-width:46ch}
+.btn{display:inline-block;border:2px solid var(--hivis);background:var(--hivis);color:var(--ink);font-weight:600;border-radius:6px;padding:12px 20px;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:inherit;border-color:currentColor}
+.btn.small{padding:6px 12px;font-size:.95rem}
+.btn:disabled{opacity:.5;cursor:default}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+/* pipe: the signature element, fills as the job moves */
+.pipe{list-style:none;margin-top:44px;position:relative}
+.pipe li{position:relative;padding:0 0 22px 48px;color:#9db8c3}
+.pipe li::before{content:"";position:absolute;left:4px;top:1px;width:22px;height:22px;border-radius:50%;background:#1d526b;border:4px solid #6d909f;z-index:1}
+.pipe li:not(:last-child)::after{content:"";position:absolute;left:11px;top:20px;bottom:-2px;width:8px;background:linear-gradient(var(--water),var(--water)) top/100% 0 no-repeat #3b6578;transition:background-size .6s}
+.pipe li.on{color:var(--white)}
+.pipe li.on::before{background:var(--water);border-color:var(--white)}
+.pipe li.on:has(+ li.on)::after{background-size:100% 100%}
+.pipe small{display:block;font-size:.92rem;opacity:.85}
+/* phone */
+.phone{background:#06161f;border-radius:38px;padding:10px;color:var(--ink);box-shadow:0 30px 60px -20px #000a}
+.screen{background:var(--white);border-radius:30px;height:660px;display:flex;flex-direction:column;overflow:hidden}
+.phead{padding:16px 18px 12px;border-bottom:1px solid var(--line);font-weight:600}
+.phead span{display:block;font-weight:400;font-size:.85rem;color:var(--soft)}
+.chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:84%;padding:9px 13px;border-radius:16px;font-size:.96rem;white-space:pre-line;overflow-wrap:anywhere}
+.them{background:#e6edf0;align-self:flex-start;border-bottom-left-radius:4px}
+.me{background:var(--tank);color:var(--white);align-self:flex-end;border-bottom-right-radius:4px}
+.event{align-self:center;font-size:.85rem;color:var(--soft);text-align:center}
+.event.miss{color:var(--bad);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}
+.chips button{border:1px solid var(--tank);background:var(--white);border-radius:20px;padding:5px 12px;font-size:.9rem;cursor:pointer}
+.type{display:flex;gap:8px;padding:10px 14px 16px;border-top:1px solid var(--line)}
+.type input{flex:1;min-width:0;border:1px solid var(--line);border-radius:20px;padding:8px 14px}
+section{padding:72px 0}
+section.white{background:var(--white)}
+.intro{color:var(--soft);margin-bottom:32px}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.col{background:var(--white);border-top:6px solid var(--tank);padding:14px;min-height:240px}
+.col h3{display:flex;justify-content:space-between;margin-bottom:12px}
+.card{display:block;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.card b{display:block}
+.card span{display:block;font-size:.9rem;color:var(--soft)}
+.card .urgent{color:var(--bad);font-weight:600}
+.card.new{border:2px solid var(--water);background:#e4f6fb}
+.card[aria-pressed=true]{outline:3px solid var(--tank)}
+.detail{background:var(--tank);color:var(--white);padding:24px;margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.detail dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:12px 0 18px}
+.detail dt{color:#9db8c3}
+.sms{background:var(--white);color:var(--ink);border-radius:14px 14px 14px 4px;padding:10px 14px;margin-top:8px;font-size:.96rem}
+.when{font-size:.88rem;color:#9db8c3;margin-top:14px}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.calc label{display:block;margin-bottom:18px;font-weight:500}
+.calc output{float:right;font-weight:600}
+.calc input{width:100%;accent-color:var(--tank)}
+.result{background:var(--tank);color:var(--white);padding:32px}
+.result strong{display:block;font:700 clamp(3rem,7vw,4.6rem)/1 "Barlow Condensed",sans-serif;color:var(--hivis);margin:8px 0}
+.steps{list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:28px}
+.steps li{counter-increment:s;border-top:6px solid var(--water);padding-top:14px}
+.steps h3::before{content:counter(s) ". "}
+.end{background:var(--tank);color:var(--white)}
+.end p{margin:12px 0 24px}
+footer{background:#06161f;color:#9db8c3;padding:24px 0;font-size:.92rem}
+footer p{max-width:none}
+@media(max-width:920px){.hero{grid-template-columns:minmax(0,1fr);gap:32px}.phone{width:min(390px,100%);margin-inline:auto}.board,.steps{grid-template-columns:1fr 1fr}.detail,.calc{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.board,.steps{grid-template-columns:1fr}.col{min-height:0}.screen{height:600px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="notice"><div class="wrap"><p>This is a demo by CtrlAltD Studio. Harbourline Plumbing is a made-up business, all jobs shown are samples and no real texts are sent.</p></div></div>
+
+<header class="top">
+  <div class="wrap bar">
+    <div class="brand">Harbourline Plumbing</div>
+    <nav aria-label="Sections"><a href="#jobs">Owner's job board</a><a href="#worth">What it's worth</a><a href="#setup">How setup works</a></nav>
+  </div>
+  <div class="wrap hero">
+    <div>
+      <h1>You're under a sink. The job still gets booked.</h1>
+      <p class="lead">When a call is missed, the customer gets a text in seconds. It finds out what's wrong, books a time and tells you. Try it as the customer.</p>
+      <div class="actions">
+        <button class="btn" id="call">Call Harbourline</button>
+        <button class="btn ghost" id="auto">Watch it run by itself</button>
+      </div>
+      <ol class="pipe" id="pipe" aria-label="Progress of your job">
+        <li>Call missed<small>Nobody can pick up</small></li>
+        <li>Text sent back<small>Before they ring someone else</small></li>
+        <li>Job details taken<small>Problem, urgency and address</small></li>
+        <li>Visit booked<small>The customer picks a time</small></li>
+        <li>Owner told<small>The job appears on your board</small></li>
+      </ol>
+    </div>
+    <div class="phone">
+      <div class="screen">
+        <div class="phead">Harbourline Plumbing<span>Your phone, as the customer</span></div>
+        <div class="chat" id="chat" aria-live="polite"><p class="event">Press “Call Harbourline” to start.</p></div>
+        <div class="chips" id="chips"></div>
+        <form class="type" id="form">
+          <input id="text" placeholder="Type a reply" aria-label="Type a reply" autocomplete="off" maxlength="160" disabled>
+          <button class="btn small" id="send" disabled>Send</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="jobs">
+  <div class="wrap">
+    <h2>Your job board</h2>
+    <p class="intro">Book a job on the phone above and it lands here. Select any job to send a quote, mark it done or see the follow-up texts.</p>
+    <div class="board" id="board"></div>
+    <div class="detail" id="detail"></div>
+  </div>
+</section>
+
+<section class="white" id="worth">
+  <div class="wrap calc">
+    <div>
+      <h2>What are missed calls costing you?</h2>
+      <p class="intro">Move the sliders to match your business. The result uses only your numbers.</p>
+      <label>Calls missed each week <output id="o1"></output><input type="range" id="r1" min="0" max="40" value="8"></label>
+      <label>Share that are real jobs <output id="o2"></output><input type="range" id="r2" min="0" max="100" step="5" value="50"></label>
+      <label>Average job value <output id="o3"></output><input type="range" id="r3" min="100" max="2000" step="50" value="350"></label>
+      <label>Share you could win back <output id="o4"></output><input type="range" id="r4" min="0" max="100" step="5" value="30"></label>
+    </div>
+    <div class="result" aria-live="polite">
+      Work you could win back each month
+      <strong id="total"></strong>
+      <p id="sum"></p>
+      <p class="when">An estimate in Australian dollars, not a promise of results.</p>
+    </div>
+  </div>
+</section>
+
+<section id="setup">
+  <div class="wrap">
+    <h2>How setup works</h2>
+    <p>You keep your current number. We set up the texts in your words and test them with you before any customer sees one.</p>
+    <ol class="steps">
+      <li><h3>Tell us how you work</h3><p>Your services, suburbs, hours and what counts as urgent.</p></li>
+      <li><h3>Connect your phone</h3><p>Missed calls trigger the text. Your calendar receives the bookings.</p></li>
+      <li><h3>Test it together</h3><p>You play the customer and change anything that doesn't sound like you.</p></li>
+      <li><h3>Go live</h3><p>You can reply yourself at any point and take over the chat.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="end">
+  <div class="wrap">
+    <h2>Want this with your business name on it?</h2>
+    <p>Send your business name and suburb, and we'll make a free sample of the first text your customers would get.</p>
+    <a class="btn" href="mailto:etihaz.creations@gmail.com?subject=Job%20Catcher%20for%20my%20business">Email CtrlAltD Studio</a>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><p>Demo built by CtrlAltD Studio. Replies here follow set rules inside your browser. A live setup connects to your phone number and calendar. Nothing you type is saved or sent.</p></div></footer>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const chat=$('chat'),chips=$('chips'),input=$('text'),send=$('send'),pipe=[...$('pipe').children];
+
+/* ---------- visit times in Brisbane ---------- */
+function day(n){return new Intl.DateTimeFormat('en-AU',{weekday:'short',day:'numeric',month:'short',timeZone:'Australia/Brisbane'}).format(new Date(Date.now()+n*864e5))}
+const SLOTS=[`${day(1)}, 8 to 10 am`,`${day(1)}, 1 to 3 pm`,`${day(2)}, 9 to 11 am`];
+
+/* ---------- conversation ---------- */
+let state='idle',job={},run=0,timers=[];
+const wait=(fn,ms)=>timers.push(setTimeout(fn,ms));
+function add(cls,text){const p=document.createElement('p');p.className=cls;p.textContent=text;chat.appendChild(p);chat.scrollTop=chat.scrollHeight}
+function stage(n){pipe.forEach((li,i)=>li.classList.toggle('on',i<n))}
+function options(list){chips.replaceChildren(...list.map(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>reply(t);return b}))}
+function enable(on){input.disabled=send.disabled=!on}
+function bot(text,list=[],then){const mine=run;options([]);wait(()=>{if(mine!==run)return;add('msg them',text);options(list);then&&then()},650)}
+
+const PROBLEMS=['Burst or leaking pipe','No hot water','Blocked drain','Something else'];
+function start(){
+  run++;timers.forEach(clearTimeout);timers=[];job={said:[]};state='calling';
+  chat.replaceChildren();options([]);enable(false);stage(0);
+  add('event','Calling Harbourline Plumbing…');
+  wait(()=>{add('event miss','Missed call. Nobody could answer.');stage(1)},1100);
+  wait(()=>{state='problem';enable(true);stage(2);
+    bot("Hi, it's Harbourline Plumbing. Sorry we missed your call. What's going on?\n\nReply STOP to opt out.",PROBLEMS)},2000);
+}
+
+function reply(raw){
+  const t=raw.trim();if(!t||state==='idle'||state==='calling')return;
+  add('msg me',t);job.said&&job.said.push(t);options([]);
+  const low=t.toLowerCase();
+  if(/^stop$/.test(low)){state='idle';enable(false);bot("You're opted out. We won't text you again.");return}
+  if(/smell.*gas|gas.*(smell|leak)/.test(low)){state='idle';enable(false);
+    bot("If you can smell gas, leave the building now and call 000 from outside. Don't switch anything on or off. A person from Harbourline will ring you.");return}
+  if(state==='problem'){
+    if(/burst|leak|pipe|drip|flood/.test(low)){job.what='Burst or leaking pipe';state='urgent';
+      bot("That can do damage quickly. If it's safe, turn off the water at the meter. Is water coming out right now?",['Yes, right now','No, it has stopped'])}
+    else{job.what=/hot water|heater|cold/.test(low)?'No hot water':/block|drain|toilet|sink|clog/.test(low)?'Blocked drain':t;job.urgent=false;askSuburb()}
+  }else if(state==='urgent'){
+    job.urgent=/^y|right now|still|pouring|flood/.test(low);askSuburb();
+  }else if(state==='suburb'){
+    job.suburb=t;state='address';bot(`Thanks. What's the street address in ${t}?`,['12 Sample Street']);
+  }else if(state==='address'){
+    job.address=t;state='time';stage(3);
+    bot(job.urgent?`Marked urgent, so we'll also ring you. Pick a visit time to hold as well:`:'Which time suits you?',SLOTS);
+  }else if(state==='time'){
+    const pick=SLOTS.find((s,i)=>low===s.toLowerCase()||low===String(i+1));
+    if(!pick){bot('Please pick one of these times, or reply 1, 2 or 3.',SLOTS);return}
+    job.time=pick;state='done';stage(4);
+    bot(`Booked: ${pick}.\n${job.what}, ${job.address}, ${job.suburb}.\nWe'll text you when the plumber is on the way.`,[],()=>{
+      enable(false);wait(()=>{stage(5);book();add('event','The owner now has this job. Scroll down to see it.')},700)});
+  }
+}
+function askSuburb(){state='suburb';bot('Which suburb are you in?',['New Farm','Paddington','Carindale'])}
+
+$('form').onsubmit=e=>{e.preventDefault();reply(input.value);input.value=''};
+$('call').onclick=()=>{start();if(innerWidth<920)chat.scrollIntoView({block:'center'})};
+$('auto').onclick=()=>{
+  start();if(innerWidth<920)chat.scrollIntoView({block:'center'});
+  const mine=run,script=['Burst or leaking pipe','Yes, right now','Paddington','12 Sample Street',SLOTS[0]];
+  let i=0,last='';
+  (function next(){
+    if(mine!==run||i>=script.length)return;
+    if(state!==last&&state!=='calling'&&chips.children.length){last=state;wait(()=>{if(mine===run){reply(script[i++]);next()}},1100)}
+    else wait(next,200);
+  })();
+};
+
+/* ---------- job board ---------- */
+const COLS=['To call','Booked','Quote sent','Done'];
+let jobs=[
+ {name:'Sample customer A',what:'Dripping tap',suburb:'Ashgrove',time:'Not booked yet',col:0},
+ {name:'Sample customer B',what:'Blocked drain',suburb:'Toowong',time:SLOTS[2],col:1},
+ {name:'Sample customer C',what:'Hot water system replacement',suburb:'Nundah',time:'Quote sent 3 days ago',col:2},
+ {name:'Sample customer D',what:'Toilet repair',suburb:'Bulimba',time:'Completed',col:3}];
+let selected=2;
+function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function book(){jobs=jobs.filter(j=>!j.yours);jobs.push({name:'You (just now)',what:job.what,suburb:job.suburb,address:job.address,time:job.time,urgent:job.urgent,col:1,yours:true});selected=jobs.length-1;draw()}
+function draw(){
+  $('board').replaceChildren(...COLS.map((c,ci)=>{
+    const col=el('div','','col'),h=el('h3'),mine=jobs.filter(j=>j.col===ci);
+    h.append(el('span',c),el('span',String(mine.length)));col.append(h);
+    mine.forEach(j=>{const b=el('button','','card'+(j.yours?' new':''));b.type='button';
+      b.setAttribute('aria-pressed',jobs[selected]===j);
+      if(j.urgent)b.append(el('span','Urgent','urgent'));
+      b.append(el('b',j.what),el('span',`${j.name}, ${j.suburb}`),el('span',j.time));
+      b.onclick=()=>{selected=jobs.indexOf(j);draw()};col.append(b)});
+    return col}));
+  detail();
+}
+const TEXTS=[
+ [['Right away',j=>`Harbourline Plumbing: sorry we missed you. We'll call about your ${j.what.toLowerCase()} shortly. Reply STOP to opt out.`]],
+ [['The evening before',j=>`Reminder: your Harbourline visit is ${j.time}. Reply R to change the time.`],['When the plumber leaves for you',()=>`Your Harbourline plumber is on the way.`]],
+ [['Day 1 after the quote',j=>`Here's your quote for the ${j.what.toLowerCase()}. Any questions, just reply.`],['Day 3',()=>`Just checking you got our quote. Would you like us to hold a time?`],['Day 7, the last one',()=>`We'll leave your quote open for now. Reply any time to book.`]],
+ [['Two hours after the job',()=>`Thanks for choosing Harbourline. If you have a minute, would you leave us an honest Google review? [your review link]`]]];
+function detail(){
+  const j=jobs[selected],left=el('div'),right=el('div'),dl=el('dl');
+  left.append(el('h3',j.what));
+  [['Customer',j.name],['Suburb',j.suburb],['Address',j.address||'Sample job'],['Status',COLS[j.col]],['Time',j.time]].forEach(([k,v])=>dl.append(el('dt',k),el('dd',v)));
+  left.append(dl);
+  const next=[['Book a visit',()=>j.time=SLOTS[1]],['Send a quote',()=>j.time='Quote sent today'],['Mark job done',()=>j.time='Completed']][j.col];
+  if(next){const b=el('button',next[0],'btn');b.type='button';b.onclick=()=>{next[1]();j.col++;j.urgent=false;draw()};left.append(b)}
+  else left.append(el('p','Finished. The review request goes to every customer.'));
+  right.append(el('h3','Texts that send themselves'));
+  TEXTS[j.col].forEach(([when,f])=>right.append(el('p',when,'when'),el('p',f(j),'sms')));
+  if(j.col===2)right.append(el('p','Follow-ups stop as soon as the customer replies.','when'));
+  $('detail').replaceChildren(left,right);
+}
+draw();
+
+/* ---------- calculator ---------- */
+const money=n=>new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD',maximumFractionDigits:0}).format(n);
+function calc(){
+  const [a,b,c,d]=[1,2,3,4].map(i=>+$('r'+i).value);
+  $('o1').textContent=a;$('o2').textContent=b+'%';$('o3').textContent=money(c);$('o4').textContent=d+'%';
+  const jobsBack=a*52/12*(b/100)*(d/100);
+  $('total').textContent=money(jobsBack*c);
+  $('sum').textContent=`About ${jobsBack.toFixed(1)} extra jobs a month at ${money(c)} each.`;
+}
+[1,2,3,4].forEach(i=>$('r'+i).oninput=calc);calc();
+})();
+</script>
+</body>
+</html>
